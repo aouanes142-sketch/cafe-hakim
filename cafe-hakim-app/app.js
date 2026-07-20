@@ -11,6 +11,8 @@ const translations = {
     cashApp: "Application de caisse",
     title: "Ventes Cafe Hakim",
     printReceipt: "Imprimer le recu",
+    receiptTag: "Recu",
+    lastReceipt: "Derniere vente",
     catalog: "Catalogue",
     products: "Produits Cafe Hakim",
     searchPlaceholder: "Chercher un cafe...",
@@ -51,7 +53,10 @@ const translations = {
     saleAlert: "Ajoute au moins un produit avant d'enregistrer la vente.",
     exportAlert: "Aucune vente a exporter.",
     clearConfirm: "Vider toutes les ventes enregistrees ?",
-    langButton: "العربية"
+    langButton: "العربية",
+    noReceipt: "Aucune vente recente a imprimer.",
+    receiptNumber: "Recu",
+    unitPrice: "Prix unitaire"
   },
   ar: {
     brandTag: "تحميص قهوة حرفي",
@@ -65,6 +70,8 @@ const translations = {
     cashApp: "تطبيق المبيعات",
     title: "مبيعات قهوة حكيم",
     printReceipt: "طباعة الوصل",
+    receiptTag: "وصل",
+    lastReceipt: "آخر عملية بيع",
     catalog: "القائمة",
     products: "منتجات قهوة حكيم",
     searchPlaceholder: "ابحث عن قهوة...",
@@ -105,7 +112,10 @@ const translations = {
     saleAlert: "اضف منتجا واحدا على الاقل قبل حفظ البيع.",
     exportAlert: "لا توجد مبيعات للتصدير.",
     clearConfirm: "هل تريد مسح كل المبيعات المحفوظة؟",
-    langButton: "Français"
+    langButton: "Français",
+    noReceipt: "لا توجد عملية بيع حديثة للطباعة.",
+    receiptNumber: "وصل",
+    unitPrice: "سعر الوحدة"
   }
 };
 
@@ -187,13 +197,15 @@ const products = [
 const state = {
   lang: localStorage.getItem("cafeHakimLang") || "fr",
   cart: [],
-  sales: JSON.parse(localStorage.getItem("cafeHakimSales") || "[]")
+  sales: JSON.parse(localStorage.getItem("cafeHakimSales") || "[]"),
+  lastSale: JSON.parse(localStorage.getItem("cafeHakimLastSale") || "null")
 };
 
 const productList = document.querySelector("#productList");
 const inventoryList = document.querySelector("#inventoryList");
 const cartItems = document.querySelector("#cartItems");
 const registerBody = document.querySelector("#registerBody");
+const receiptBox = document.querySelector("#receiptBox");
 const searchInput = document.querySelector("#searchInput");
 const customerName = document.querySelector("#customerName");
 const customerPhone = document.querySelector("#customerPhone");
@@ -403,6 +415,60 @@ function renderRegister() {
     .join("");
 }
 
+function renderReceipt() {
+  const sale = state.lastSale;
+  if (!sale) {
+    receiptBox.innerHTML = `<div class="empty-state">${t("noReceipt")}</div>`;
+    return;
+  }
+
+  receiptBox.innerHTML = `
+    <div class="receipt-head">
+      <div>
+        <strong>Cafe Hakim</strong>
+        <span>${t("brandTag")}</span>
+      </div>
+      <div>
+        <strong>${t("receiptNumber")} ${sale.id}</strong>
+        <span>${new Date(sale.date).toLocaleString(state.lang === "ar" ? "ar-DZ" : "fr-DZ")}</span>
+      </div>
+    </div>
+    <div class="receipt-customer">
+      <span>${t("customer")}: ${sale.customer || t("walkIn")}</span>
+      <span>${t("phone")}: ${sale.phone || "-"}</span>
+    </div>
+    <table class="receipt-table">
+      <thead>
+        <tr>
+          <th>${t("colProducts")}</th>
+          <th>${t("colQty")}</th>
+          <th>${t("unitPrice")}</th>
+          <th>${t("total")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sale.items
+          .map(
+            (item) => `
+              <tr>
+                <td>${state.lang === "ar" ? item.nameAr || item.name : item.name} ${item.format}</td>
+                <td>${item.quantity}</td>
+                <td>${formatCurrency(item.price)}</td>
+                <td>${formatCurrency(item.price * item.quantity)}</td>
+              </tr>
+            `
+          )
+          .join("")}
+      </tbody>
+    </table>
+    <div class="receipt-total">
+      <span>${t("discount")}: ${formatCurrency(sale.discount)}</span>
+      <span>${t("delivery")}: ${formatCurrency(sale.delivery)}</span>
+      <strong>${t("total")}: ${formatCurrency(sale.total)}</strong>
+    </div>
+  `;
+}
+
 function addToCart(productId) {
   const product = getProduct(productId);
   const existingItem = state.cart.find((item) => item.productId === productId);
@@ -465,7 +531,9 @@ function saveSale() {
   };
 
   state.sales.push(sale);
+  state.lastSale = sale;
   localStorage.setItem("cafeHakimSales", JSON.stringify(state.sales));
+  localStorage.setItem("cafeHakimLastSale", JSON.stringify(state.lastSale));
   state.cart = [];
   customerName.value = "";
   customerPhone.value = "";
@@ -473,6 +541,7 @@ function saveSale() {
   deliveryInput.value = "0";
   renderCart();
   renderRegister();
+  renderReceipt();
 }
 
 function exportSales() {
@@ -522,6 +591,7 @@ function renderAll() {
   renderInventory();
   renderCart();
   renderRegister();
+  renderReceipt();
 }
 
 productList.addEventListener("click", (event) => {
