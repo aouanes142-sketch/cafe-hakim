@@ -221,6 +221,12 @@ input[type="number"] {
   gap: 16px;
 }
 
+.bundle-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
 .featured-card {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
@@ -256,6 +262,37 @@ input[type="number"] {
 }
 
 .featured-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bundle-card {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+
+.bundle-card h4 {
+  margin: 6px 0;
+}
+
+.bundle-card p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.bundle-card small {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.bundle-action {
   display: flex;
   align-items: center;
   justify-content: space-between;

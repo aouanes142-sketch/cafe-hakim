@@ -6,6 +6,7 @@ const translations = {
     revenue: "chiffre d'affaires",
     profit: "benefice estime",
     featured: "Vedette",
+    packs: "Packs",
     newSale: "Nouvelle vente",
     inventory: "Inventaire",
     register: "Cahier",
@@ -14,6 +15,8 @@ const translations = {
     printReceipt: "Imprimer le recu",
     shopWindow: "Vitrine",
     featuredProducts: "Produits vedette",
+    offers: "Offres",
+    readyPacks: "Packs prets a vendre",
     receiptTag: "Recu",
     lastReceipt: "Derniere vente",
     catalog: "Catalogue",
@@ -68,6 +71,7 @@ const translations = {
     revenue: "رقم الاعمال",
     profit: "الربح التقديري",
     featured: "مميزة",
+    packs: "عروض",
     newSale: "بيع جديد",
     inventory: "المخزون",
     register: "الدفتر",
@@ -76,6 +80,8 @@ const translations = {
     printReceipt: "طباعة الوصل",
     shopWindow: "الواجهة",
     featuredProducts: "منتجات مميزة",
+    offers: "عروض",
+    readyPacks: "باقات جاهزة للبيع",
     receiptTag: "وصل",
     lastReceipt: "آخر عملية بيع",
     catalog: "القائمة",
@@ -124,6 +130,36 @@ const translations = {
     unitPrice: "سعر الوحدة"
   }
 };
+
+const bundles = [
+  {
+    id: "decouverte",
+    titleFr: "Pack Decouverte",
+    titleAr: "باقة التجربة",
+    descriptionFr: "Trois petits formats pour faire tester la gamme.",
+    descriptionAr: "ثلاثة احجام صغيرة لتجربة الانواع.",
+    productIds: ["arabica-250", "espresso-250", "signature-250"],
+    price: 2650
+  },
+  {
+    id: "famille",
+    titleFr: "Pack Famille",
+    titleAr: "باقة العائلة",
+    descriptionFr: "Un format 500 g et un 250 g pour la semaine.",
+    descriptionAr: "حجم 500غ مع 250غ للاسبوع.",
+    productIds: ["arabica-500", "signature-250"],
+    price: 2500
+  },
+  {
+    id: "bureau",
+    titleFr: "Pack Bureau",
+    titleAr: "باقة المكتب",
+    descriptionFr: "Un kilo d'espresso pour clients reguliers ou bureaux.",
+    descriptionAr: "كيلوغرام اسبريسو للمكاتب والزبائن الدائمين.",
+    productIds: ["espresso-1kg", "arabica-250"],
+    price: 4000
+  }
+];
 
 const products = [
   {
@@ -227,6 +263,7 @@ const state = {
 
 const productList = document.querySelector("#productList");
 const featuredList = document.querySelector("#featuredList");
+const bundleList = document.querySelector("#bundleList");
 const inventoryList = document.querySelector("#inventoryList");
 const cartItems = document.querySelector("#cartItems");
 const registerBody = document.querySelector("#registerBody");
@@ -361,6 +398,30 @@ function renderFeaturedProducts() {
         </article>
       `
     )
+    .join("");
+}
+
+function renderBundles() {
+  bundleList.innerHTML = bundles
+    .map((bundle) => {
+      const bundleProducts = bundle.productIds.map(getProduct);
+      const regularPrice = bundleProducts.reduce((sum, product) => sum + product.price, 0);
+      const saving = Math.max(0, regularPrice - bundle.price);
+      return `
+        <article class="bundle-card">
+          <div>
+            <span class="featured-kicker">${saving > 0 ? `-${formatCurrency(saving)}` : formatCurrency(bundle.price)}</span>
+            <h4>${state.lang === "ar" ? bundle.titleAr : bundle.titleFr}</h4>
+            <p>${state.lang === "ar" ? bundle.descriptionAr : bundle.descriptionFr}</p>
+            <small>${bundleProducts.map(productName).join(" + ")}</small>
+          </div>
+          <div class="bundle-action">
+            <strong>${formatCurrency(bundle.price)}</strong>
+            <button class="small-button" type="button" data-add-bundle="${bundle.id}">${t("add")}</button>
+          </div>
+        </article>
+      `;
+    })
     .join("");
 }
 
@@ -529,6 +590,17 @@ function addToCart(productId) {
   renderCart();
 }
 
+function addBundleToCart(bundleId) {
+  const bundle = bundles.find((item) => item.id === bundleId);
+  if (!bundle) return;
+
+  const regularPrice = bundle.productIds.reduce((sum, productId) => sum + getProduct(productId).price, 0);
+  bundle.productIds.forEach(addToCart);
+  const currentDiscount = getNumber(discountInput);
+  discountInput.value = String(currentDiscount + Math.max(0, regularPrice - bundle.price));
+  renderCart();
+}
+
 function changeQuantity(productId, direction) {
   const item = state.cart.find((cartItem) => cartItem.productId === productId);
   const product = getProduct(productId);
@@ -635,6 +707,7 @@ function clearSales() {
 function renderAll() {
   applyLanguage();
   renderFeaturedProducts();
+  renderBundles();
   renderProducts();
   renderInventory();
   renderCart();
@@ -650,6 +723,11 @@ productList.addEventListener("click", (event) => {
 featuredList.addEventListener("click", (event) => {
   const productId = event.target.dataset.addProduct;
   if (productId) addToCart(productId);
+});
+
+bundleList.addEventListener("click", (event) => {
+  const bundleId = event.target.dataset.addBundle;
+  if (bundleId) addBundleToCart(bundleId);
 });
 
 cartItems.addEventListener("click", (event) => {
