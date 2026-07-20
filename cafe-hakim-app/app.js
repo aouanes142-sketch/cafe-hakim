@@ -9,6 +9,7 @@ const translations = {
     packs: "Packs",
     newSale: "Nouvelle vente",
     inventory: "Inventaire",
+    dashboard: "Pilotage",
     register: "Cahier",
     cashApp: "Application de caisse",
     title: "Ventes Cafe Hakim",
@@ -35,6 +36,8 @@ const translations = {
     saveSale: "Enregistrer la vente",
     management: "Gestion",
     quickInventory: "Inventaire rapide",
+    dailyControl: "Controle",
+    dailyDashboard: "Pilotage de la journee",
     tracking: "Suivi",
     salesRegister: "Cahier des ventes main a main",
     exportCsv: "Exporter CSV",
@@ -62,7 +65,12 @@ const translations = {
     langButton: "العربية",
     noReceipt: "Aucune vente recente a imprimer.",
     receiptNumber: "Recu",
-    unitPrice: "Prix unitaire"
+    unitPrice: "Prix unitaire",
+    averageTicket: "Ticket moyen",
+    bestSeller: "Produit le plus vendu",
+    stockAlerts: "Alertes stock",
+    noSalesToday: "Aucune vente aujourd'hui",
+    lowStockLabel: "produit(s) a surveiller"
   },
   ar: {
     brandTag: "تحميص قهوة حرفي",
@@ -74,6 +82,7 @@ const translations = {
     packs: "عروض",
     newSale: "بيع جديد",
     inventory: "المخزون",
+    dashboard: "المتابعة",
     register: "الدفتر",
     cashApp: "تطبيق المبيعات",
     title: "مبيعات قهوة حكيم",
@@ -100,6 +109,8 @@ const translations = {
     saveSale: "حفظ البيع",
     management: "التسيير",
     quickInventory: "المخزون السريع",
+    dailyControl: "المراقبة",
+    dailyDashboard: "متابعة اليوم",
     tracking: "المتابعة",
     salesRegister: "دفتر مبيعات يد بيد",
     exportCsv: "تصدير CSV",
@@ -127,7 +138,12 @@ const translations = {
     langButton: "Français",
     noReceipt: "لا توجد عملية بيع حديثة للطباعة.",
     receiptNumber: "وصل",
-    unitPrice: "سعر الوحدة"
+    unitPrice: "سعر الوحدة",
+    averageTicket: "متوسط البيع",
+    bestSeller: "المنتج الاكثر مبيعا",
+    stockAlerts: "تنبيهات المخزون",
+    noSalesToday: "لا توجد مبيعات اليوم",
+    lowStockLabel: "منتج للمراقبة"
   }
 };
 
@@ -265,6 +281,7 @@ const productList = document.querySelector("#productList");
 const featuredList = document.querySelector("#featuredList");
 const bundleList = document.querySelector("#bundleList");
 const inventoryList = document.querySelector("#inventoryList");
+const insightList = document.querySelector("#insightList");
 const cartItems = document.querySelector("#cartItems");
 const registerBody = document.querySelector("#registerBody");
 const receiptBox = document.querySelector("#receiptBox");
@@ -439,6 +456,54 @@ function renderInventory() {
       `
     )
     .join("");
+}
+
+function getTodaySummary() {
+  const todaySales = state.sales.filter((sale) => isToday(sale.date));
+  const todayLines = getSaleLines(todaySales);
+  const revenue = todaySales.reduce((sum, sale) => sum + sale.total, 0);
+  const productQuantities = todayLines.reduce((items, line) => {
+    const key = line.item.id;
+    items[key] = (items[key] || 0) + line.item.quantity;
+    return items;
+  }, {});
+  const bestProductId = Object.entries(productQuantities).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const bestProduct = bestProductId ? getProduct(bestProductId) : null;
+
+  return {
+    todaySales,
+    revenue,
+    averageTicket: todaySales.length ? revenue / todaySales.length : 0,
+    bestProduct,
+    bestQuantity: bestProductId ? productQuantities[bestProductId] : 0,
+    lowStockProducts: products.filter((product) => product.stock <= 12)
+  };
+}
+
+function renderInsights() {
+  const summary = getTodaySummary();
+  const bestSellerText = summary.bestProduct
+    ? `${productName(summary.bestProduct)} · ${summary.bestQuantity}`
+    : t("noSalesToday");
+  const lowStockText = summary.lowStockProducts.length
+    ? `${summary.lowStockProducts.length} ${t("lowStockLabel")}`
+    : "OK";
+
+  insightList.innerHTML = `
+    <article class="insight-card">
+      <span>${t("averageTicket")}</span>
+      <strong>${formatCurrency(summary.averageTicket)}</strong>
+    </article>
+    <article class="insight-card">
+      <span>${t("bestSeller")}</span>
+      <strong>${bestSellerText}</strong>
+    </article>
+    <article class="insight-card">
+      <span>${t("stockAlerts")}</span>
+      <strong>${lowStockText}</strong>
+      <small>${summary.lowStockProducts.map(productName).join(" · ")}</small>
+    </article>
+  `;
 }
 
 function renderCart() {
@@ -661,6 +726,7 @@ function saveSale() {
   renderCart();
   renderRegister();
   renderReceipt();
+  renderInsights();
 }
 
 function exportSales() {
@@ -702,6 +768,7 @@ function clearSales() {
   state.sales = [];
   localStorage.setItem("cafeHakimSales", JSON.stringify(state.sales));
   renderRegister();
+  renderInsights();
 }
 
 function renderAll() {
@@ -713,6 +780,7 @@ function renderAll() {
   renderCart();
   renderRegister();
   renderReceipt();
+  renderInsights();
 }
 
 productList.addEventListener("click", (event) => {

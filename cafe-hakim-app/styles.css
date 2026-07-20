@@ -403,14 +403,16 @@ label {
 
 .cart-items,
 .history-list,
-.inventory-list {
+.inventory-list,
+.insight-list {
   display: grid;
   gap: 10px;
 }
 
 .cart-row,
 .history-row,
-.inventory-row {
+.inventory-row,
+.insight-card {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 12px;
@@ -419,6 +421,24 @@ label {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
+}
+
+.insight-list {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.insight-card {
+  grid-template-columns: 1fr;
+}
+
+.insight-card span,
+.insight-card small {
+  color: var(--muted);
+}
+
+.insight-card strong {
+  color: var(--accent-dark);
+  font-size: 1.1rem;
 }
 
 .quantity-controls {
@@ -610,6 +630,7 @@ label {
   .cart-row,
   .history-row,
   .inventory-row,
+  .insight-card,
   .featured-card {
     grid-template-columns: 1fr;
   }
