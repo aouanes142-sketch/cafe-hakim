@@ -28,7 +28,7 @@ L'application permet de :
 - calculer automatiquement le total de la journee et le benefice estime ;
 - suivre le ticket moyen, le meilleur produit vendu et les alertes de stock ;
 - imprimer le dernier recu de vente ;
-- exporter le registre en fichier CSV compatible avec Excel.
+- exporter le registre en fichier CSV compatible avec Excel francophone, avec colonnes separees automatiquement.
 
 ## Modules importants
 

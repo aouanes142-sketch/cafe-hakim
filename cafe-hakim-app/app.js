@@ -735,8 +735,9 @@ function exportSales() {
     return;
   }
 
+  const separator = ";";
   const rows = [
-    ["Date", "Client", "Telephone", "Produit", "Quantite", "Prix unitaire DZD", "Total ligne DZD", "Livraison vente DZD", "Total vente DZD", "Benefice ligne DZD"],
+    ["Date", "Client", "Telephone", "Produit", "Quantite", "Prix unitaire (DZD)", "Total ligne (DZD)", "Livraison vente (DZD)", "Total vente (DZD)", "Benefice ligne (DZD)"],
     ...getSaleLines().map(({ sale, item, lineTotal, lineCost }) => [
       new Date(sale.date).toLocaleString("fr-DZ"),
       sale.customer || "Client comptoir",
@@ -751,14 +752,14 @@ function exportSales() {
     ])
   ];
 
-  const csv = rows
-    .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
-    .join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const csv = `sep=${separator}\n${rows
+    .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(separator))
+    .join("\n")}`;
+  const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "registre-ventes-cafe-hakim.csv";
+  link.download = `registre-cafe-hakim-${new Date().toISOString().slice(0, 10)}.csv`;
   link.click();
   URL.revokeObjectURL(url);
 }
