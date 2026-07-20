@@ -5,12 +5,15 @@ const translations = {
     sales: "ventes",
     revenue: "chiffre d'affaires",
     profit: "benefice estime",
+    featured: "Vedette",
     newSale: "Nouvelle vente",
     inventory: "Inventaire",
     register: "Cahier",
     cashApp: "Application de caisse",
     title: "Ventes Cafe Hakim",
     printReceipt: "Imprimer le recu",
+    shopWindow: "Vitrine",
+    featuredProducts: "Produits vedette",
     receiptTag: "Recu",
     lastReceipt: "Derniere vente",
     catalog: "Catalogue",
@@ -64,12 +67,15 @@ const translations = {
     sales: "مبيعات",
     revenue: "رقم الاعمال",
     profit: "الربح التقديري",
+    featured: "مميزة",
     newSale: "بيع جديد",
     inventory: "المخزون",
     register: "الدفتر",
     cashApp: "تطبيق المبيعات",
     title: "مبيعات قهوة حكيم",
     printReceipt: "طباعة الوصل",
+    shopWindow: "الواجهة",
+    featuredProducts: "منتجات مميزة",
     receiptTag: "وصل",
     lastReceipt: "آخر عملية بيع",
     catalog: "القائمة",
@@ -130,6 +136,9 @@ const products = [
     price: 850,
     cost: 540,
     stock: 28,
+    featured: true,
+    pitchFr: "Le classique facile a vendre pour les clients du quotidien.",
+    pitchAr: "اختيار يومي سهل البيع للزبائن.",
     image: "https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?auto=format&fit=crop&w=700&q=80"
   },
   {
@@ -142,6 +151,9 @@ const products = [
     price: 1600,
     cost: 1040,
     stock: 16,
+    featured: false,
+    pitchFr: "Format familial rentable pour les clients reguliers.",
+    pitchAr: "حجم عائلي مناسب للزبائن الدائمين.",
     image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
   },
   {
@@ -154,6 +166,9 @@ const products = [
     price: 950,
     cost: 610,
     stock: 22,
+    featured: true,
+    pitchFr: "Un gout fort pour attirer les amateurs d'espresso.",
+    pitchAr: "نكهة قوية لعشاق الاسبريسو.",
     image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80"
   },
   {
@@ -166,6 +181,9 @@ const products = [
     price: 3400,
     cost: 2250,
     stock: 10,
+    featured: false,
+    pitchFr: "Ideal pour bureaux, familles et gros consommateurs.",
+    pitchAr: "مناسب للمكاتب والعائلات والاستهلاك الكبير.",
     image: "https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=700&q=80"
   },
   {
@@ -178,6 +196,9 @@ const products = [
     price: 1050,
     cost: 680,
     stock: 18,
+    featured: true,
+    pitchFr: "Le produit signature a mettre en avant au comptoir.",
+    pitchAr: "خلطة خاصة تستحق الظهور في الواجهة.",
     image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=700&q=80"
   },
   {
@@ -190,6 +211,9 @@ const products = [
     price: 980,
     cost: 650,
     stock: 14,
+    featured: false,
+    pitchFr: "Une option douce pour elargir la clientele.",
+    pitchAr: "اختيار خفيف لتوسيع قاعدة الزبائن.",
     image: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=700&q=80"
   }
 ];
@@ -202,6 +226,7 @@ const state = {
 };
 
 const productList = document.querySelector("#productList");
+const featuredList = document.querySelector("#featuredList");
 const inventoryList = document.querySelector("#inventoryList");
 const cartItems = document.querySelector("#cartItems");
 const registerBody = document.querySelector("#registerBody");
@@ -311,6 +336,28 @@ function renderProducts() {
           </header>
           <div class="stock-note">${product.stock} ${t("stock")}</div>
           <button class="small-button" type="button" data-add-product="${product.id}">${t("add")}</button>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function renderFeaturedProducts() {
+  featuredList.innerHTML = products
+    .filter((product) => product.featured)
+    .map(
+      (product) => `
+        <article class="featured-card">
+          <img src="${product.image}" alt="${productName(product)}" loading="lazy" />
+          <div>
+            <span class="featured-kicker">${product.format} · ${roastName(product)}</span>
+            <h4>${productName(product)}</h4>
+            <p>${state.lang === "ar" ? product.pitchAr : product.pitchFr}</p>
+            <div class="featured-action">
+              <strong>${formatCurrency(product.price)}</strong>
+              <button class="small-button" type="button" data-add-product="${product.id}">${t("add")}</button>
+            </div>
+          </div>
         </article>
       `
     )
@@ -587,6 +634,7 @@ function clearSales() {
 
 function renderAll() {
   applyLanguage();
+  renderFeaturedProducts();
   renderProducts();
   renderInventory();
   renderCart();
@@ -595,6 +643,11 @@ function renderAll() {
 }
 
 productList.addEventListener("click", (event) => {
+  const productId = event.target.dataset.addProduct;
+  if (productId) addToCart(productId);
+});
+
+featuredList.addEventListener("click", (event) => {
   const productId = event.target.dataset.addProduct;
   if (productId) addToCart(productId);
 });

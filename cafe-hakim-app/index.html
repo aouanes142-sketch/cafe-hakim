@@ -33,6 +33,7 @@
         </section>
 
         <nav class="side-nav" aria-label="Navigation">
+          <a href="#vedette" data-i18n="featured">Vedette</a>
           <a href="#vente" class="active" data-i18n="newSale">Nouvelle vente</a>
           <a href="#inventaire" data-i18n="inventory">Inventaire</a>
           <a href="#registre" data-i18n="register">Registre</a>
@@ -50,6 +51,16 @@
             <button id="printButton" class="ghost-button" type="button" data-i18n="printReceipt">Imprimer le recu</button>
           </div>
         </header>
+
+        <section id="vedette" class="panel featured-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="shopWindow">Vitrine</p>
+              <h3 data-i18n="featuredProducts">Produits vedette</h3>
+            </div>
+          </div>
+          <div id="featuredList" class="featured-list"></div>
+        </section>
 
         <section id="vente" class="sales-grid">
           <div class="panel product-panel">
