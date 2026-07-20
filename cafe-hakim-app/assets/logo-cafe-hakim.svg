@@ -1,0 +1,17 @@
+<svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Logo Cafe Hakim</title>
+  <desc id="desc">Embleme rond avec une tasse de cafe, un grain et le nom Cafe Hakim.</desc>
+  <rect width="220" height="220" rx="34" fill="#F7FAF8"/>
+  <circle cx="110" cy="94" r="64" fill="#183124"/>
+  <path d="M68 99h76v16c0 23.2-16.8 39-38 39S68 138.2 68 115V99Z" fill="#F7FAF8"/>
+  <path d="M144 106h8c11 0 19 7.4 19 17s-8 17-19 17h-10v-14h9.4c3.3 0 6.1-1.7 6.1-4.9 0-3.1-2.8-4.8-6.1-4.8H144V106Z" fill="#F7FAF8"/>
+  <path d="M77 164h64" stroke="#C79B44" stroke-width="8" stroke-linecap="round"/>
+  <path d="M92 82c-8-13 11-18 3-31" stroke="#C79B44" stroke-width="7" stroke-linecap="round"/>
+  <path d="M112 82c-8-13 11-18 3-31" stroke="#C79B44" stroke-width="7" stroke-linecap="round"/>
+  <path d="M132 82c-8-13 11-18 3-31" stroke="#C79B44" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="114" cy="122" rx="17" ry="24" transform="rotate(31 114 122)" fill="#C79B44"/>
+  <path d="M103 139c9-8 17-20 22-34" stroke="#183124" stroke-width="5" stroke-linecap="round"/>
+  <path d="M48 39c17-18 39-27 63-27 25 0 48 10 65 29" stroke="#C79B44" stroke-width="6" stroke-linecap="round"/>
+  <path d="M41 185c19 15 43 23 69 23 27 0 52-9 71-25" stroke="#183124" stroke-width="6" stroke-linecap="round"/>
+  <text x="110" y="198" text-anchor="middle" fill="#183124" font-family="Arial, Tahoma, sans-serif" font-size="18" font-weight="800">CAFE HAKIM</text>
+</svg>

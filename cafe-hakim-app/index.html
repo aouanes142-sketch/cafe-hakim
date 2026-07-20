@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cafe Hakim | Application de vente</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <img class="brand-logo" src="assets/logo-cafe-hakim.svg" alt="Cafe Hakim" />
+          <div>
+            <p class="eyebrow" data-i18n="brandTag">Torrefaction artisanale</p>
+            <h1 data-i18n="brandName">Cafe Hakim</h1>
+          </div>
+        </div>
+
+        <section class="stats-panel" aria-label="Resume">
+          <div>
+            <span id="salesCount">0</span>
+            <small data-i18n="sales">ventes</small>
+          </div>
+          <div>
+            <span id="dailyRevenue">0 DZD</span>
+            <small data-i18n="revenue">chiffre d'affaires</small>
+          </div>
+          <div>
+            <span id="dailyProfit">0 DZD</span>
+            <small data-i18n="profit">benefice estime</small>
+          </div>
+        </section>
+
+        <nav class="side-nav" aria-label="Navigation">
+          <a href="#vente" class="active" data-i18n="newSale">Nouvelle vente</a>
+          <a href="#inventaire" data-i18n="inventory">Inventaire</a>
+          <a href="#registre" data-i18n="register">Registre</a>
+        </nav>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" data-i18n="cashApp">Application de caisse</p>
+            <h2 data-i18n="title">Ventes Cafe Hakim</h2>
+          </div>
+          <div class="top-actions">
+            <button id="languageButton" class="ghost-button" type="button">العربية</button>
+            <button id="printButton" class="ghost-button" type="button" data-i18n="printReceipt">Imprimer le recu</button>
+          </div>
+        </header>
+
+        <section id="vente" class="sales-grid">
+          <div class="panel product-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow" data-i18n="catalog">Catalogue</p>
+                <h3 data-i18n="products">Produits Cafe Hakim</h3>
+              </div>
+              <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Chercher un cafe..." />
+            </div>
+            <div id="productList" class="product-list" aria-live="polite"></div>
+          </div>
+
+          <div class="panel cart-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow" data-i18n="order">Commande</p>
+                <h3 data-i18n="customerCart">Panier client</h3>
+              </div>
+              <button id="clearCartButton" class="icon-button" type="button" title="Vider le panier">x</button>
+            </div>
+
+            <div class="customer-form">
+              <label>
+                <span data-i18n="customer">Client</span>
+                <input id="customerName" type="text" data-i18n-placeholder="customerPlaceholder" placeholder="Nom du client" />
+              </label>
+              <label>
+                <span data-i18n="phone">Telephone</span>
+                <input id="customerPhone" type="tel" data-i18n-placeholder="phonePlaceholder" placeholder="Numero" />
+              </label>
+              <label>
+                <span data-i18n="discount">Remise</span>
+                <input id="discountInput" type="number" min="0" step="50" value="0" />
+              </label>
+              <label>
+                <span data-i18n="delivery">Livraison</span>
+                <input id="deliveryInput" type="number" min="0" step="50" value="0" />
+              </label>
+            </div>
+
+            <div id="cartItems" class="cart-items"></div>
+
+            <div class="totals">
+              <div><span data-i18n="subtotal">Sous-total</span><strong id="subtotal">0 DZD</strong></div>
+              <div><span data-i18n="discount">Remise</span><strong id="discountTotal">0 DZD</strong></div>
+              <div><span data-i18n="delivery">Livraison</span><strong id="deliveryTotal">0 DZD</strong></div>
+              <div class="grand-total"><span data-i18n="total">Total</span><strong id="grandTotal">0 DZD</strong></div>
+            </div>
+
+            <button id="saveSaleButton" class="primary-button" type="button" data-i18n="saveSale">Enregistrer la vente</button>
+          </div>
+        </section>
+
+        <section id="inventaire" class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="management">Gestion</p>
+              <h3 data-i18n="quickInventory">Inventaire rapide</h3>
+            </div>
+          </div>
+          <div id="inventoryList" class="inventory-list"></div>
+        </section>
+
+        <section id="registre" class="panel register-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="tracking">Suivi</p>
+              <h3 data-i18n="salesRegister">Registre des ventes</h3>
+            </div>
+            <div class="top-actions">
+              <button id="exportButton" class="ghost-button" type="button" data-i18n="exportCsv">Exporter CSV</button>
+              <button id="clearSalesButton" class="danger-button" type="button" data-i18n="clearSales">Vider</button>
+            </div>
+          </div>
+          <div class="sheet-wrap">
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colDate">Date</th>
+                  <th data-i18n="colClient">Client</th>
+                  <th data-i18n="colProducts">Produits</th>
+                  <th data-i18n="colQty">Qte</th>
+                  <th data-i18n="colSubtotal">Prix unitaire</th>
+                  <th data-i18n="colDiscount">Total ligne</th>
+                  <th data-i18n="colDelivery">Livraison</th>
+                  <th data-i18n="colTotal">Total</th>
+                  <th data-i18n="colProfit">Benefice</th>
+                </tr>
+              </thead>
+              <tbody id="registerBody"></tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="3" data-i18n="sheetTotals">Totaux</th>
+                  <th id="totalQuantity">0</th>
+                  <th id="sheetUnitPrice">-</th>
+                  <th id="sheetLineTotal">0 DZD</th>
+                  <th id="sheetDelivery">0 DZD</th>
+                  <th id="sheetRevenue">0 DZD</th>
+                  <th id="sheetProfit">0 DZD</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
